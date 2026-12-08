@@ -25,6 +25,6 @@ class Map:
                 print()
         print()
 
-map = Map()
-map.print_chars()
-map.get_pos_by_letter("ゆ")
+# map = Map()
+# map.print_chars()
+# map.get_pos_by_letter("ゆ")
