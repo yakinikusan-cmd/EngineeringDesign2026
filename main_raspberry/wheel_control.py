@@ -26,9 +26,9 @@ class WheelControl:
                 self.robot.forward(speed = forward,curve_left = -1 * curve_right)
         elif forward < 0:
             if curve_right > 0:
-                self.robot.backward(speed = forward,curve_right = curve_right)
+                self.robot.backward(speed = -1 * forward,curve_right = curve_right)
             else:
-                self.robot.backward(speed = forward,curve_left = -1 * curve_right)
+                self.robot.backward(speed = -1 * forward,curve_left = -1 * curve_right)
         else:
             if curve_right > 0:
                 self.robot.right(speed = curve_right)
@@ -39,7 +39,10 @@ class WheelControl:
         if is_None:
             self.position = None
         else:
-            self.position = Position(x,y,angular)
+            self.position = Position()
+            self.position.x = x
+            self.position.y = y
+            self.position.angular = angular
     def get_distance(self,x1,x2,y1,y2):
         return math.pow((x2 - x1) ** 2 + (y2 - y1) ** 2 )
     def get_target_direction(self,x1,x2,y1,y2):
