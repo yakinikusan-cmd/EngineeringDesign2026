@@ -1,5 +1,7 @@
 import math
 from gpiozero import Robot
+import logging
+
 
 class Position:
     def __init__(self):
@@ -8,6 +10,12 @@ class Position:
         self.angular = 0
 class WheelControl:
     def __init__(self,robot):
+        self.logger = logging.getLogger(__name__)
+        logging.basicConfig(
+            level=logging.INFO,
+            format="%(asctime)s [%(levelname)s] %(filename)s:%(lineno)d %(funcName)s - %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
+        )
         self.robot = robot
         self.position = None
         self.max_error_count = 50
@@ -15,8 +23,8 @@ class WheelControl:
         self.forward_p = 0.5
         self.angular_p = 0.5
     def move_wheel(self,forward = 0,curve_right=0):
-        forward = max(-1,min(1,forward))
-        curve_right = max(-1,min(1,curve_right))
+        forward = max(-0.3,min(0.3,forward))
+        curve_right = max(-0.3,min(0.3,curve_right))
         if forward == 0 and curve_right == 0:
             self.robot.stop()
         if forward > 0:
@@ -44,9 +52,9 @@ class WheelControl:
             self.position.y = y
             self.position.angular = angular
     def get_distance(self,x1,x2,y1,y2):
-        return math.pow((x2 - x1) ** 2 + (y2 - y1) ** 2 )
+        return math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
     def get_target_direction(self,x1,x2,y1,y2):
-        return math.arctan2(y2 - y1,x2 - x1)
+        return math.atan2(y2 - y1,x2 - x1)
     def go_point(self,destination):
         error_count = 0
         while True:
@@ -58,17 +66,21 @@ class WheelControl:
                     self.robot.stop()
                     return -1
                 continue
-            distance =  self.get_distance(self.x,destination.x,self.y,destination.y)
-            target_direction = self.get_target_direction(self.x,destination.x,self.y,destination.y)
+            distance =  self.get_distance(self.position.x,destination.x,self.position.y,destination.y)
+            target_direction = self.get_target_direction(self.position.x,destination.x,self.position.y,destination.y)
             if distance < 5:
                 print("robot goal!")
                 return 0
 
-            angular_diff = self.angular - target_direction
+            angular_diff = self.position.angular - target_direction
             if abs(angular_diff) > math.pi/4:
                 self.move_wheel(distance * self.forward_p,angular_diff * self.angular_p)
+                self.logger.info(f"distance:{distance} cmd : forward{distance * self.forward_p} , right: {angular_diff * self.angular_p}")
             else:
                 self.move_wheel(0,angular_diff)
+                self.logger.info(f"distance:{distance} cmd : forward{0} , right: {angular_diff}")
+
+            
 
 
 
