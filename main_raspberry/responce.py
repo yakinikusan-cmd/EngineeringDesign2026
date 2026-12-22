@@ -8,6 +8,8 @@ def res():
 
     question = input("質問を入力してください：")
 
+    if question == "test":
+        return "あおかこさそたとなのはほまもやゆよわをん"
     #kokkuri_data.jsonを開く
     with open('kokkuri_data.json',mode = 'r', encoding = "utf-8") as json_open:
         json_load = json.load(json_open)
