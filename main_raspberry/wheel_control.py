@@ -21,10 +21,10 @@ class WheelControl:
         self.max_error_count = 50
         self.goal_threshold = 5
         self.forward_p = 0.5
-        self.angular_p = 0.5
+        self.angular_p = 1.5
     def move_wheel(self,forward = 0,curve_right=0):
-        forward = max(-0.3,min(0.3,forward))
-        curve_right = max(-0.3,min(0.3,curve_right))
+        forward = max(-0.45,min(0.45,forward))
+        curve_right = max(-0.45,min(0.45,curve_right))
         if forward == 0 and curve_right == 0:
             self.robot.stop()
         if forward > 0:
@@ -54,7 +54,7 @@ class WheelControl:
     def get_distance(self,x1,x2,y1,y2):
         return math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
     def get_target_direction(self,x1,x2,y1,y2):
-        return math.atan2(y2 - y1,x2 - x1)
+        return math.degrees(math.atan2(y2 - y1,x2 - x1))
     def go_point(self,destination):
         error_count = 0
         while True:
@@ -73,12 +73,15 @@ class WheelControl:
                 return 0
 
             angular_diff = self.position.angular - target_direction
-            if abs(angular_diff) > math.pi/4:
-                self.move_wheel(distance * self.forward_p,angular_diff * self.angular_p)
-                self.logger.info(f"distance:{distance} cmd : forward{distance * self.forward_p} , right: {angular_diff * self.angular_p}")
+            if abs(angular_diff) < 45:
+                self.move_wheel(distance * self.forward_p,-1 * angular_diff * self.angular_p)
+                # self.logger.info(f"distance:{distance} cmd : forward{distance * self.forward_p} , right: {angular_diff * self.angular_p}")
+                #print("進む")
             else:
-                self.move_wheel(0,angular_diff)
-                self.logger.info(f"distance:{distance} cmd : forward{0} , right: {angular_diff}")
+                self.move_wheel(0,-1 * angular_diff * self.angular_p)
+                # self.logger.info(f"distance:{distance} cmd : forward{0} , right: {angular_diff}")
+                #print("回転")
+            #self.logger.info(f"distance:{distance} right: {angular_diff}")
 
             
 
