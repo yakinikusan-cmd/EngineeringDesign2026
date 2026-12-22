@@ -6,6 +6,7 @@ from chat import Chat
 from udp import udprecv
 from responce import res
 import threading
+import time
 
 def main():
 
@@ -16,23 +17,23 @@ def main():
     thread_udp = threading.Thread(target=udp.recv)
     thread_udp.start()
     #質問から回答までする関数
-    answer = res()
-    answer = list(answer)
+    while True:
+        answer = res()
+        answer = list(answer)
+        print(answer)
+        
+        for char in answer:
+            wheelControl.go_point(map.get_pos_by_letter(char))
+            robot.stop()
+            time.sleep(3)
+            print(char)
     
-    for char in answer:
-        wheelControl.go_point(map.get_pos_by_letter(char))
-    
-
-    question = input("plz enter question") 
-    #質問回答処理
-    # answer = "あきす"
-    # #有効な文字だけかを確認
-    # answer = list(answer)
-    # for char in answer:
-    pos = wheel_control.Position()
-    pos.x = 300
-    pos.y = 300
-
-    wheelControl.go_point(pos)
+    #pos = wheel_control.Position()
+    #pos.x = 300
+    #pos.y = 300
+    #time.sleep(1)
+    #wheelControl.go_point(pos)
+    #wheelControl.go_point(pos)
+    robot.stop()
 if __name__ == "__main__":
     main()
